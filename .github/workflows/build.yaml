@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: 18.x
       - name: Install extra NuGet packages
-        run: nuget install ILRepack -OutputDirectory src/packages
+        run: nuget install ILRepack -Version 2.0.18 -OutputDirectory src/packages
       - name: CI Build
         working-directory: ./src
         run: |

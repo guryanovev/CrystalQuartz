@@ -2,6 +2,7 @@
 
 namespace CrystalQuartz.Build.Tasks
 {
+    using System;
     using System.Linq;
     using CrystalQuartz.Build.Common;
     using Rosalia.Core.Api;
@@ -168,7 +169,18 @@ namespace CrystalQuartz.Build.Tasks
 
         private ITask<Nothing> CreateMergeTask(string outputDllName, string[] inputAssembliesNames, string dotNetVersionAlias, string[]? libs = null)
         {
-            IDirectory ilMergePackage = (_solution.Src/"packages").AsDirectory().Directories.Last(d => d.Name.StartsWith("ILRepack"));
+            /*
+             * The version is pinned on purpose. Newer ILRepack versions unify references
+             * to different versions of the same assembly, so the Quartz 2 and 3
+             * engines would all end up bound to a single Quartz version.
+             */
+            IDirectory ilMergePackage = (_solution.Src/"packages"/"ILRepack.2.0.18").AsDirectory();
+            if (!ilMergePackage.Exists)
+            {
+                throw new Exception(
+                    "ILRepack 2.0.18 is not found in src/packages. Please run the following command from the repository root: " +
+                    "nuget install ILRepack -Version 2.0.18 -OutputDirectory src/packages");
+            }
 
             IDirectory bin = _solution.Artifacts / "bin";
 
