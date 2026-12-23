@@ -27,8 +27,9 @@ public void Configure(IApplicationBuilder app, IHostingEnvironment env)
 }
 ```
 
-It is also assumed that you have [Quartz.NET v3 package](http://nuget.org/List/Packages/Quartz) installed and `IScheduler` instance
-available.
+It is also assumed that you have [Quartz.NET package](http://nuget.org/List/Packages/Quartz) installed and `IScheduler` instance
+available. CrystalQuartz.AspNetCore supports Quartz.NET 2, 3 and 4. Quartz.NET 4 requires .NET 10 or later,
+see [Quartz.NET 4](#quartz-4) below.
 
 ## 1 Setup ##
 
@@ -122,6 +123,59 @@ Second (optional) argument of `UseCrystalQuartz` method allows to do some panel 
 The object should be an instance of `CrystalQuartzOptions` class. Please check the [options class
 source code](https://github.com/guryanovev/CrystalQuartz/blob/master/src/CrystalQuartz.Application/CrystalQuartzOptions.cs) for details.
 
+### <a name="quartz-4"></a> 2.3 Configuration - Quartz.NET 4
+
+Quartz.NET 4 needs .NET 10 or later. Its `AddQuartz` and `AddQuartzHostedService` methods are part of the
+`Quartz` package, and the scheduler is usually taken from the dependency injection container:
+
+```cs
+using CrystalQuartz.AspNetCore;
+using HelloQuartz;
+using Quartz;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddQuartz(q =>
+{
+    q.AddJob<HelloJob>(job => job.WithIdentity("myJob"));
+    q.AddTrigger(trigger => trigger
+        .ForJob("myJob")
+        .WithIdentity("myTrigger")
+        .WithSimpleSchedule(x => x.WithInterval(TimeSpan.FromMinutes(1)).RepeatForever()));
+});
+builder.Services.AddQuartzHostedService(o => o.WaitForJobsToComplete = true);
+
+var app = builder.Build();
+
+app.UseCrystalQuartz(() => app.Services.GetRequiredService<ISchedulerFactory>().GetScheduler());
+
+app.Run();
+
+namespace HelloQuartz
+{
+    public class HelloJob : IJob
+    {
+        public ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken)
+        {
+            Console.WriteLine("Hello, CrystalQuartz!");
+            return ValueTask.CompletedTask;
+        }
+    }
+}
+```
+
+The panel has no authentication of its own, so the host application must protect the panel path (`/quartz`
+by default). If the panel is only meant for monitoring, set `ReadOnly = true` in `CrystalQuartzOptions` (`CrystalQuartz.Application` namespace):
+actions that change the scheduler, its jobs or triggers are then rejected. Read-only mode does not restrict
+who can view the panel.
+
+Note that `GetScheduler()` returns a `ValueTask<IScheduler>` in Quartz.NET 4. Pass it to CrystalQuartz as is,
+or `await` it first; do not block on it with `.Result`.
+
+Quartz.NET 4 has no .NET Remoting. To manage a remote scheduler, expose it with the Quartz HTTP API and pass
+an `HttpScheduler` instance (`Quartz.HttpClient` package) to CrystalQuartz. The timeline is not populated
+for a remote scheduler.
+
 ## 3 Running the panel ##
 
 Once the configuration is done, you can run your project and navigate to `http://YOUR_URL/quartz`
@@ -129,4 +183,5 @@ to see the panel UI.
 
 ## 4 Examples ##
 
+- [Quartz 4 demo application](//github.com/guryanovev/CrystalQuartz/tree/master/src/Demo.Quartz4.DotNetCore10)
 - [OWIN ASP.NET Core Web App](//github.com/guryanovev/CrystalQuartz/tree/master/examples/09_Quartz3_AspNetCore_Web)

@@ -16,6 +16,7 @@ jobs:
             2.0.x
             2.1.x
             7.x
+            10.0.x
       - name: Download 461 targeting pack
         uses: suisei-cn/actions-download-file@818d6b7dc8fe73f2f924b6241f2b1134ca1377d9 # 1.6.0
         id: downloadfile  # Remember to give an ID if you need the output filename
@@ -33,7 +34,7 @@ jobs:
         with:
           node-version: 18.x
       - name: Install extra NuGet packages
-        run: nuget install ILRepack -OutputDirectory src/packages
+        run: nuget install ILRepack -Version 2.0.18 -OutputDirectory src/packages
       - name: CI Build
         working-directory: ./src
         run: |

@@ -23,15 +23,17 @@ Crystal Quartz Panel is a lightweight, completely pluggable module for displayin
     * execute a job on demand ("Trigger Now");
     * add a trigger for jobs;
   * easy integration with a *remote scheduler* (see [examples](https://github.com/guryanovev/CrystalQuartz/tree/master/examples));
-  * works with Quartz.NET v2 or v3.
+  * works with Quartz.NET v2, v3 or v4 (v4 requires .NET 10 and is supported by `CrystalQuartz.AspNetCore` only).
 
 # Pre Requirements #
 
-1. Quartz.NET v2 or v3 installed to project you want to use as a CrystalQuartz panel host. 
+1. Quartz.NET v2, v3 or v4 installed to project you want to use as a CrystalQuartz panel host.
     <details>
       <p>CrystalQuartz detects Quartz.dll version at runtime and does not explicitly depend on Quartz 
       <a href="https://www.nuget.org/packages/Quartz/">NuGet</a> package. So you need to make sure
       you have Quartz pre-installed.</p>
+      <p>For Quartz 4 (.NET 10 or later, <code>CrystalQuartz.AspNetCore</code> only):</p>
+      <pre>Install-Package Quartz -Version 4.10.0</pre>
       <p>For Quartz 3:</p>
       <pre>Install-Package Quartz -Version 3.6.2</pre>
       <p>For Quartz 2:</p>
@@ -52,9 +54,21 @@ Crystal Quartz Panel is a lightweight, completely pluggable module for displayin
                 <th>.NET Standard 2.0</th>
                 <th>.NET Core 2.0</th>
                 <th>.NET 5</th>
+                <th>.NET 10</th>
             </tr>
         </thead>
         <tbody>
+            <tr>
+                <td>v4</td>
+                <td>CrystalQuartz.AspNetCore</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>✔️</td>
+            </tr>
             <tr>
                 <td>v3</td>
                 <td>CrystalQuartz.AspNetCore</td>
@@ -64,15 +78,6 @@ Crystal Quartz Panel is a lightweight, completely pluggable module for displayin
                 <td>✔️</td>
                 <td>✔️</td>
                 <td>✔️</td>
-            </tr>
-            <tr>
-                <td>v3</td>
-                <td>CrystalQuartz.Owin</td>
-                <td></td>
-                <td></td>
-                <td>✔️</td>
-                <td>✔️</td>
-                <td>✔️</td>
                 <td>✔️</td>
             </tr>
             <tr>
@@ -84,6 +89,18 @@ Crystal Quartz Panel is a lightweight, completely pluggable module for displayin
                 <td>✔️</td>
                 <td>✔️</td>
                 <td>✔️</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>v3</td>
+                <td>CrystalQuartz.Owin</td>
+                <td></td>
+                <td></td>
+                <td>✔️</td>
+                <td>✔️</td>
+                <td>✔️</td>
+                <td>✔️</td>
+                <td></td>
             </tr>
             <tr>
                 <td>v3</td>
@@ -94,6 +111,7 @@ Crystal Quartz Panel is a lightweight, completely pluggable module for displayin
                 <td>✔️</td>
                 <td>✔️</td>
                 <td>✔️</td>
+                <td></td>
             </tr>
             <tr>
                 <td>v3</td>
@@ -104,6 +122,7 @@ Crystal Quartz Panel is a lightweight, completely pluggable module for displayin
                 <td>✔️</td>
                 <td>✔️</td>
                 <td>✔️</td>
+                <td></td>
             </tr>
             <tr>
                 <td>v2</td>
@@ -114,6 +133,7 @@ Crystal Quartz Panel is a lightweight, completely pluggable module for displayin
                 <td>✔️</td>
                 <td>✔️</td>
                 <td>✔️</td>
+                <td></td>
             </tr>
             <tr>
                 <td>v2</td>
@@ -124,6 +144,7 @@ Crystal Quartz Panel is a lightweight, completely pluggable module for displayin
                 <td>✔️</td>
                 <td>✔️</td>
                 <td>✔️</td>
+                <td></td>
             </tr>
             <tr>
                 <td>v2</td>
@@ -134,9 +155,13 @@ Crystal Quartz Panel is a lightweight, completely pluggable module for displayin
                 <td>✔️</td>
                 <td>✔️</td>
                 <td>✔️</td>
+                <td></td>
             </tr>
         </tbody>
       </table>
+      <p>Quartz.NET 4 requires .NET 10 or later and is supported by <code>CrystalQuartz.AspNetCore</code> only.
+      <code>CrystalQuartz.Owin</code>, <code>CrystalQuartz.Simple</code> and <code>CrystalQuartz.Remote</code> support Quartz.NET 2 and 3.
+      The .NET 10 column marks only the combinations verified on .NET 10.</p>
     </details>
 
 # Getting started #
@@ -145,8 +170,8 @@ CrystalQuartzPanel is an embeddable module that can be plugged into an existing 
 
 ## Option 1: ASP.NET Core (recommended for modern .NET environments) ##
 
-This option should work for any modern .NET 5/6/7 and .NET Core 2/3 applications as long as they
-use ASP.NET Core hosting environment.
+This option should work for any modern .NET (5 and later) and .NET Core 2/3 applications as long as they
+use ASP.NET Core hosting environment. It is the only option that supports Quartz.NET 4.
 
 1. Install NuGet package
 
@@ -159,7 +184,7 @@ use ASP.NET Core hosting environment.
     // ...
     /*
      * app is IApplicationBuilder
-     * scheduler is your IScheduler (local or remote) or Task<IScheduler>
+     * scheduler is your IScheduler (local or remote) or Task<IScheduler> (ValueTask<IScheduler> in Quartz.NET 4)
      */
     app.UseCrystalQuartz(() => scheduler);
     ```
@@ -170,10 +195,39 @@ use ASP.NET Core hosting environment.
 
 Please check [Getting Started with ASP.NET Core](https://guryanovev.github.io/CrystalQuartz/getting-started/getting-started-with-asp-dot-net-core/) for more details.
 
+### Quartz.NET 4 (.NET 10) ###
+
+With Quartz.NET 4 the scheduler usually comes from the dependency injection container:
+
+```C#
+using CrystalQuartz.AspNetCore;
+using Quartz;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddQuartz(q => { /* jobs and triggers */ });
+builder.Services.AddQuartzHostedService();
+
+var app = builder.Build();
+
+app.UseCrystalQuartz(() => app.Services.GetRequiredService<ISchedulerFactory>().GetScheduler());
+
+app.Run();
+```
+
+Both `AddQuartz` and `AddQuartzHostedService` are included in the `Quartz` package.
+
+The panel has no authentication of its own, so the host application must protect the panel path (`/quartz` by default). If the panel is only meant for monitoring, pass `new CrystalQuartzOptions { ReadOnly = true }` (`CrystalQuartz.Application` namespace) as the second argument of `UseCrystalQuartz`: actions that change the scheduler, its jobs or triggers are then rejected. Read-only mode does not restrict who can view the panel.
+
+Quartz.NET 4 has no .NET Remoting. To manage a remote scheduler, expose it with the Quartz HTTP API and pass an `HttpScheduler` instance (`Quartz.HttpClient` package) to CrystalQuartz. The timeline is not populated for a remote scheduler.
+
 **Examples**
+- [Quartz 4 demo application](//github.com/guryanovev/CrystalQuartz/tree/master/src/Demo.Quartz4.DotNetCore10)
 - [ASP.NET Core Web App](//github.com/guryanovev/CrystalQuartz/tree/master/examples/09_Quartz3_AspNetCore_Web)
 
 ## Option 2: OWIN (legacy environments) ##
+
+This option, as well as the non-OWIN one below, supports Quartz.NET 2 and 3 only.
 
 1. Install NuGet package
 

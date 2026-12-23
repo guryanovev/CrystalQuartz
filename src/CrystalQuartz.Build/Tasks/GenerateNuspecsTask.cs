@@ -1,5 +1,6 @@
 ﻿namespace CrystalQuartz.Build.Tasks
 {
+    using System.Xml.Linq;
     using CrystalQuartz.Build.Common;
     using CrystalQuartz.Build.Extensions;
     using Rosalia.Core.Api;
@@ -97,13 +98,47 @@
                         _solution.Src/"CrystalQuartz.AspNetCore",
                         _version,
                         new TargetedFile(mergedDir/"netstandard2.0"/"CrystalQuartz.AspNetCore.dll", "netstandard2.0"),
-                        new TargetedFile(mergedDir/"netstandard2.1"/"CrystalQuartz.AspNetCore.dll", "netstandard2.1"))
+                        new TargetedFile(mergedDir/"netstandard2.1"/"CrystalQuartz.AspNetCore.dll", "netstandard2.1"),
+                        new TargetedFile(mergedDir/"net10.0"/"CrystalQuartz.AspNetCore.dll", "net10.0"))
                     
                     .Description("Installs CrystalQuartz panel (pluggable Quartz.NET viewer) to .NET Core or .NET Standard application (web or self-hosted) that uses AspNetCore environment.")
                     .WithDependency("Microsoft.AspNetCore.Http.Abstractions", "2.0.3", "netstandard2.0") // todo: read this dependency automatically
                     .WithDependency("Microsoft.AspNetCore.Http.Abstractions", "2.0.3", "netstandard2.1") // todo: read this dependency automatically
                 
                     .WithPrecondition(!_skipCoreProject));
+
+            Task(
+                "Add net10.0 references to AspNet core package spec",
+                c =>
+                {
+                    if (!_skipCoreProject)
+                    {
+                        AddNet100References((_solution.Artifacts/"CrystalQuartz.AspNetCore.nuspec").AsFile().AbsolutePath);
+                    }
+                });
+        }
+
+        /*
+         * The spec task could express neither an empty dependency group nor a framework
+         * reference. ASP.NET Core is a part of the shared framework on .NET 10, so
+         * the net10.0 asset must not bring in the legacy ASP.NET Core 2.0 packages.
+         */
+        private static void AddNet100References(string nuspecPath)
+        {
+            XDocument spec = XDocument.Load(nuspecPath);
+            XNamespace ns = spec.Root!.Name.Namespace;
+            XElement metadata = spec.Root.Element(ns + "metadata")!;
+
+            metadata.Element(ns + "dependencies")!.Add(
+                new XElement(ns + "group", new XAttribute("targetFramework", "net10.0")));
+
+            metadata.Add(
+                new XElement(ns + "frameworkReferences",
+                    new XElement(ns + "group",
+                        new XAttribute("targetFramework", "net10.0"),
+                        new XElement(ns + "frameworkReference", new XAttribute("name", "Microsoft.AspNetCore.App")))));
+
+            spec.Save(nuspecPath);
         }
     }
 }

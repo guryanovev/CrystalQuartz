@@ -6,7 +6,9 @@
     /// </summary>
     public class FrameworkVersion
     {
-#if NETSTANDARD2_0
+#if NET10_0_OR_GREATER
+        public const string Value = ".NET 10";
+#elif NETSTANDARD2_0
         public const string Value = ".NET Standard 2.0";
 #else
         public const string Value = ".NET Standard 2.1";
