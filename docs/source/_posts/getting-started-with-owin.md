@@ -10,6 +10,9 @@ your application.
 
 <!--more-->
 
+CrystalQuartz.Owin supports Quartz.NET 2 and 3. For Quartz.NET 4 (.NET 10) use
+[CrystalQuartz.AspNetCore](/CrystalQuartz/getting-started/getting-started-with-asp-dot-net-core/).
+
 ## Pre-requirements ##
 
 It is assumed that you already have an OWIN application up and running.
