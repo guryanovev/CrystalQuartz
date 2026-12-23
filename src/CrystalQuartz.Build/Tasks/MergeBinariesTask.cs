@@ -67,6 +67,21 @@ namespace CrystalQuartz.Build.Tasks
             "CrystalQuartz.Application.dll"
         };
 
+        /*
+         * The net10.0 assembly keeps Quartz 2 and 3 engines because
+         * a .NET 10 application that still uses Quartz 3 gets this asset too.
+         */
+        private readonly string[] _net100Assemblies =
+        {
+            "CrystalQuartz.AspNetCore.dll",
+            "CrystalQuartz.Core.dll",
+            "CrystalQuartz.Core.Quartz2.dll",
+            "CrystalQuartz.Core.Quartz3.dll",
+            "CrystalQuartz.Core.Quartz4.dll",
+            "CrystalQuartz.WebFramework.dll",
+            "CrystalQuartz.Application.dll"
+        };
+
         private readonly string[] _dotNetCoreLibsCandidates =
         {
             "/usr/local/share/dotnet/sdk/NuGetFallbackFolder/microsoft.netcore.app/2.0.0/ref/netcoreapp2.0",
@@ -165,13 +180,18 @@ namespace CrystalQuartz.Build.Tasks
                     "netstandard2.1",
                     libs)
                 .WithPrecondition(() => !_skipCore));
+
+            Task(
+                "MergeNet100",
+                CreateMergeTask("CrystalQuartz.AspNetCore.dll", _net100Assemblies, "net10.0")
+                    .WithPrecondition(() => !_skipCore));
         }
 
         private ITask<Nothing> CreateMergeTask(string outputDllName, string[] inputAssembliesNames, string dotNetVersionAlias, string[]? libs = null)
         {
             /*
              * The version is pinned on purpose. Newer ILRepack versions unify references
-             * to different versions of the same assembly, so the Quartz 2 and 3
+             * to different versions of the same assembly, so the Quartz 2, 3 and 4
              * engines would all end up bound to a single Quartz version.
              */
             IDirectory ilMergePackage = (_solution.Src/"packages"/"ILRepack.2.0.18").AsDirectory();
